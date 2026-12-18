@@ -1,0 +1,3 @@
+name = "Fonts: Latin Modern and TeX Gyre"
+description = "OpenType fonts for fontspec and unicode-math (Latin Modern, TeX Gyre Termes, Pagella, Heros, ...), and Latin Modern for \\usepackage{lmodern}."
+depends = []

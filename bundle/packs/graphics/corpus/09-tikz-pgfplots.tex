@@ -1,0 +1,22 @@
+% TikZ with common libraries and pgfplots.
+\documentclass{article}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,decorations.pathreplacing,patterns,backgrounds,fit,matrix,trees,shadows}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\begin{document}
+\begin{tikzpicture}[node distance=2cm, every node/.style={draw, rounded corners}]
+  \node (a) {Start};
+  \node[right=of a, diamond] (b) {Test};
+  \draw[-{Stealth}] (a) -- (b);
+  \draw[decorate,decoration={brace}] (0,1) -- (3,1);
+  \fill[pattern=north east lines] ($(a)+(0,-1)$) rectangle +(1,-0.5);
+\end{tikzpicture}
+
+\begin{tikzpicture}
+  \begin{axis}[xlabel=$x$, ylabel=$y$]
+    \addplot[domain=-2:2, samples=50, blue] {x^2};
+    \addplot[only marks] coordinates {(0,0) (1,1) (2,4)};
+  \end{axis}
+\end{tikzpicture}
+\end{document}

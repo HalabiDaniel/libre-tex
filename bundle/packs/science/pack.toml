@@ -1,0 +1,3 @@
+name = "Science and engineering"
+description = "Algorithms (algpseudocode), chemistry (mhchem, chemfig), physics, braket, tikz-cd, circuitikz, and journal classes: elsarticle, REVTeX, amsart, IEEEtran."
+depends = ["academic", "graphics"]

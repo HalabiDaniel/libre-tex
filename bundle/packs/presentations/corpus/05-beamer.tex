@@ -1,0 +1,33 @@
+% Beamer presentation with a theme and TikZ.
+\documentclass{beamer}
+\usetheme{Madrid}
+\usecolortheme{beaver}
+\usepackage{tikz}
+\title{LibreTeX Slides}
+\author{Someone}
+\begin{document}
+\frame{\titlepage}
+\begin{frame}{Outline}
+  \tableofcontents
+\end{frame}
+\section{Content}
+\begin{frame}{Bullets}
+  \begin{itemize}
+    \item<1-> First \pause
+    \item<2-> Second
+  \end{itemize}
+  \begin{block}{A block}
+    $E = mc^2$
+  \end{block}
+\end{frame}
+\begin{frame}{Picture}
+  \begin{columns}
+    \column{0.5\textwidth}
+    \begin{tikzpicture}
+      \draw[fill=blue!20] (0,0) circle (1);
+    \end{tikzpicture}
+    \column{0.5\textwidth}
+    Text
+  \end{columns}
+\end{frame}
+\end{document}

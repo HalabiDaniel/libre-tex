@@ -1,0 +1,25 @@
+# Files a document can load on demand that the corpus may not touch.
+# One pattern per line; `*` matches any characters. Matched against the
+# file names in Tectonic's full TeX Live bundle. Files the built-in bundle
+# (or a pack this one depends on) already has are left out automatically.
+
+# More BibTeX styles
+ieeetr.bst
+acm.bst
+siam.bst
+apalike.bst
+plainnat.bst
+abbrvnat.bst
+unsrtnat.bst
+IEEEtran.bst
+
+# Common classes
+scrbook.cls
+scrreprt.cls
+scrlttr2.cls
+memoir.cls
+standalone.cls
+standalone.cfg
+
+# Example images from the mwe package
+example-image*

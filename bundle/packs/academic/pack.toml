@@ -1,0 +1,3 @@
+name = "Academic writing"
+description = "Thesis and paper essentials: KOMA-Script and memoir, natbib and more BibTeX styles, siunitx, listings, cleveref, enumitem, caption, microtype, algorithm2e, tcolorbox and other popular packages."
+depends = ["graphics"]

@@ -1,0 +1,3 @@
+name = "Classic fonts (cm-super)"
+description = "Computer Modern in T1 encoding, needed by older templates that use \\usepackage[T1]{fontenc} without lmodern."
+depends = []

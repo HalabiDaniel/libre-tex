@@ -1,0 +1,25 @@
+[package]
+name = "libretex-bundler"
+description = "Builds LibreTeX's curated offline TeX package bundle"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+# Developer tool only. It is the *only* LibreTeX component allowed to use the
+# network: it downloads the files the curated bundle needs from Tectonic's
+# full TeX Live bundle. Build the app with `-p libretex` so these features
+# never reach the shipped executable.
+[dependencies]
+libretex-tex = { workspace = true, features = ["engine"] }
+libretex-core.workspace = true
+serde.workspace = true
+toml.workspace = true
+tectonic_bundles = { version = "0.4", features = ["geturl-reqwest"] }
+tectonic_io_base = "0.6"
+tectonic_status_base = "0.2"
+zip.workspace = true
+sha2.workspace = true
+anyhow.workspace = true

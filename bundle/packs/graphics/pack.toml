@@ -1,0 +1,3 @@
+name = "Graphics: TikZ and pgfplots"
+description = "TikZ, PGF and pgfplots with all their libraries, for diagrams and plots."
+depends = []

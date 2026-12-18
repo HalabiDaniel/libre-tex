@@ -1,0 +1,25 @@
+# Files a document can load on demand that the corpus may not touch.
+# One pattern per line; `*` matches any characters. Matched against the
+# file names in Tectonic's full TeX Live bundle. Files the built-in bundle
+# (or a pack this one depends on) already has are left out automatically.
+
+# OpenType text and math fonts (load them by file name with fontspec)
+lmroman*.otf
+lmsans*.otf
+lmmono*.otf
+latinmodern-math.otf
+texgyre*.otf
+
+# Latin Modern in Type 1 (\usepackage{lmodern})
+lm*.pfb
+lmodern.sty
+lm-*.enc
+ec-lm*.tfm
+rm-lm*.tfm
+ts1-lm*.tfm
+t1lm*.fd
+ot1lm*.fd
+omllm*.fd
+omslm*.fd
+omxlm*.fd
+ts1lm*.fd

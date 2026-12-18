@@ -1,0 +1,3 @@
+name = "Languages"
+description = "babel and polyglossia for the major European languages and more."
+depends = ["fonts"]

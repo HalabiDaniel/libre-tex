@@ -1,0 +1,161 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  # Builds the built-in bundle and the downloadable packs from Tectonic's
+  # TeX Live bundle, checking that every corpus document compiles against
+  # them. Cached until the definitions or the bundler change.
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            bundle/libretex-bundle.zip
+            bundle/dist/packs
+          key: bundle-${{ hashFiles('bundle/base/**', 'bundle/packs/**', 'bundle/kits.toml', 'crates/libretex-bundler/**', 'crates/libretex-tex/src/**', 'crates/libretex-core/src/packs.rs', 'Cargo.lock') }}
+      - name: Install TeX engine build dependencies
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: sudo apt-get update && sudo apt-get install -y libharfbuzz-dev libicu-dev libgraphite2-dev libfontconfig1-dev libfreetype-dev pkg-config
+      - uses: dtolnay/rust-toolchain@stable
+        if: steps.cache.outputs.cache-hit != 'true'
+      - uses: Swatinem/rust-cache@v2
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          key: bundler
+      - name: Build built-in bundle and packs
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: cargo run --release -p libretex-bundler -- all
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libretex-bundle
+          path: bundle/libretex-bundle.zip
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libretex-packs
+          path: bundle/dist/packs/
+          retention-days: 7
+
+  linux:
+    needs: bundle
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: libretex-bundle
+          path: bundle
+      - name: Install build dependencies
+        run: sudo apt-get update && sudo apt-get install -y libharfbuzz-dev libicu-dev libgraphite2-dev libfontconfig1-dev libfreetype-dev libgtk-3-dev libxkbcommon-dev libssl-dev pkg-config
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      # Release mode: XeTeX is far too slow unoptimised for the
+      # end-to-end compile test.
+      - run: cargo test --workspace --release
+
+  windows:
+    needs: bundle
+    runs-on: windows-latest
+    env:
+      # Link HarfBuzz, ICU, FreeType, Graphite2 and fontconfig statically
+      # from vcpkg, with a static C runtime: the result is one .exe.
+      TECTONIC_DEP_BACKEND: vcpkg
+      VCPKG_ROOT: ${{ github.workspace }}\vcpkg
+      VCPKGRS_TRIPLET: x64-windows-static-release
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}\vcpkg-cache
+      RUSTFLAGS: -Ctarget-feature=+crt-static
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: libretex-bundle
+          path: bundle
+      - uses: actions/cache@v4
+        with:
+          path: vcpkg-cache
+          key: vcpkg-x64-windows-static-release-v1
+      - name: Install native libraries with vcpkg
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force vcpkg-cache | Out-Null
+          git clone --depth 1 https://github.com/microsoft/vcpkg
+          .\vcpkg\bootstrap-vcpkg.bat -disableMetrics
+          .\vcpkg\vcpkg install --triplet x64-windows-static-release fontconfig freetype "harfbuzz[graphite2]" icu
+      - name: Download PDFium
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://github.com/bblanchon/pdfium-binaries/releases/latest/download/pdfium-win-x64.tgz -OutFile pdfium.tgz
+          New-Item -ItemType Directory -Force vendor/pdfium | Out-Null
+          tar -xzf pdfium.tgz -C vendor/pdfium
+          "LIBRETEX_EMBED_PDFIUM=$PWD\vendor\pdfium\bin\pdfium.dll" | Out-File -FilePath $env:GITHUB_ENV -Append
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: cargo build --release -p libretex
+      - name: Test
+        run: cargo test --release -p libretex-core -p libretex-tex
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item target\release\libretex.exe dist\LibreTeX.exe
+          Copy-Item vendor\pdfium\LICENSE dist\PDFium-LICENSE.txt -ErrorAction SilentlyContinue
+          Get-Item dist\LibreTeX.exe | Format-List Name, Length
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LibreTeX-windows-x64
+          path: dist/
+
+  # A version tag publishes LibreTeX.exe, and the packs built from the
+  # same commit to the `packs` release that the app downloads from (its
+  # index.json URL never changes).
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: LibreTeX-windows-x64
+          path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: libretex-packs
+          path: packs
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/LibreTeX.exe
+          generate_release_notes: true
+      - name: Publish packs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view packs >/dev/null 2>&1 || gh release create packs \
+            --title "LibreTeX packs" --latest=false \
+            --notes "Package packs downloaded by LibreTeX's Packages window. Updated by every release."
+          # Pack zips are named by content, so existing ones are untouched;
+          # index.json is replaced last so it never names a missing file.
+          gh release upload packs packs/*.zip --clobber
+          gh release upload packs packs/index.json --clobber

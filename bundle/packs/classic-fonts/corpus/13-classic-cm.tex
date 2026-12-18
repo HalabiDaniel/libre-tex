@@ -1,0 +1,17 @@
+% T1-encoded Computer Modern (cm-super) as many older templates use it.
+\documentclass[12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\title{Classic fonts}
+\author{Ä Ö Ü ß é}
+\begin{document}
+\maketitle
+\section{Section}
+Text with \textbf{bold}, \textit{italic}, \textsl{slanted}, \textsc{Small Caps},
+\texttt{typewriter}, \textsf{sans} and \textbf{\textit{bold italic}}.
+Math $a_i^2 + b_{j_k}$.\footnote{Footnote.}
+\subsection{Subsection}
+{\small small} {\footnotesize footnotesize} {\scriptsize scriptsize}
+{\large large} {\Large Large} {\LARGE LARGE} {\huge huge} {\Huge Huge}
+\end{document}

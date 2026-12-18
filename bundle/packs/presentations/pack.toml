@@ -1,0 +1,3 @@
+name = "Presentations (beamer)"
+description = "The beamer class with all its themes."
+depends = ["graphics"]

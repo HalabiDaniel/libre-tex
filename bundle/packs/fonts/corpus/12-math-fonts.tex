@@ -1,0 +1,20 @@
+% Math at every size, AMS symbol fonts and Latin Modern in T1 encoding.
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section{Sums and \texttt{code}}
+\begin{theorem}\label{thm:sum}
+For all $n \in \mathbb{N}$, $\sum_{i=1}^{n} i = \frac{n(n+1)}{2}$ and
+$\mathfrak{g}_{\alpha_{\beta}} \subseteq \mathcal{A}^{x^{y^{z}}}$.
+\end{theorem}
+\begin{proof}
+\[ \int_0^\infty e^{-x^2}\,dx = \frac{\sqrt{\pi}}{2}, \qquad
+   \bm{v}_{\scriptscriptstyle k} \leqslant \lVert \bm{w} \rVert_2. \]
+\end{proof}
+{\small small \textbf{bold} \textit{italic}} {\footnotesize footnote}
+{\large large} {\Large Large} {\LARGE LARGE} {\huge huge} {\Huge Huge}
+\footnote{A footnote with $x_1$.}
+\end{document}

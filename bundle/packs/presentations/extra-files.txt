@@ -1,0 +1,11 @@
+# Files a document can load on demand that the corpus may not touch.
+# One pattern per line; `*` matches any characters. Matched against the
+# file names in Tectonic's full TeX Live bundle. Files the built-in bundle
+# (or a pack this one depends on) already has are left out automatically.
+
+# All beamer themes
+beamertheme*.sty
+beamercolortheme*.sty
+beamerfonttheme*.sty
+beamerinnertheme*.sty
+beameroutertheme*.sty

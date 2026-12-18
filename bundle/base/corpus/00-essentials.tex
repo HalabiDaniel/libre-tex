@@ -1,0 +1,39 @@
+% The built-in essentials: what LibreTeX's new-document template and the
+% most basic documents need, with math at every size.
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage[english]{babel}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\title{Essentials}
+\author{LibreTeX}
+\date{\today}
+\begin{document}
+\maketitle
+\tableofcontents
+\section{Math}\label{sec:math}
+\begin{theorem}
+$\sum_{i=1}^{n} i = \frac{n(n+1)}{2}$, $x_{a_{b}}^{y^{z}}$,
+$\mathbb{R} \supseteq \mathcal{A}$, $\lVert v \rVert \leqslant \mathfrak{g}$.
+\end{theorem}
+\begin{proof}
+\[ \int_0^1 f(x)\,dx \qquad \begin{pmatrix} a & b \\ c & d \end{pmatrix} \]
+\end{proof}
+\begin{align}
+  E &= mc^2 \label{eq:e} \\
+  \textcolor{blue}{a} &\coloneqq \textbf{bold} \, \textit{italic} \, \texttt{mono} \, \textsf{sans} \, \textsc{caps}
+\end{align}
+\section{Table}
+See Section~\ref{sec:math} and \eqref{eq:e}.\footnote{A footnote.}
+\begin{table}[h]
+  \centering
+  \begin{tabular}{lr}\toprule A & 1 \\ \midrule B & 2 \\ \bottomrule\end{tabular}
+  \caption{A table.}
+\end{table}
+{\tiny tiny} {\scriptsize script} {\footnotesize foot} {\small small}
+{\large large} {\Large Large} {\LARGE LARGE} {\huge huge} {\Huge Huge}
+\end{document}

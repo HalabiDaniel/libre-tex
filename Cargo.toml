@@ -1,0 +1,34 @@
+[workspace]
+resolver = "3"
+members = ["crates/libretex-core", "crates/libretex-tex", "crates/libretex", "crates/libretex-bundler"]
+default-members = ["crates/libretex"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/halabidaniel/libre-tex"
+rust-version = "1.88"
+
+[workspace.dependencies]
+libretex-core = { path = "crates/libretex-core" }
+libretex-tex = { path = "crates/libretex-tex", default-features = false }
+serde = { version = "1", features = ["derive"] }
+toml = "1"
+dirs = "6"
+anyhow = "1"
+log = "0.4"
+serde_json = "1"
+sha2 = "0.11"
+zip = { version = "8", default-features = false, features = ["deflate"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+
+# Keep the TeX engine fast even in debug builds; compiling documents with an
+# unoptimised XeTeX is painfully slow.
+[profile.dev.package."*"]
+opt-level = 2

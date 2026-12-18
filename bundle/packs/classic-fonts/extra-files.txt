@@ -1,0 +1,20 @@
+# Files a document can load on demand that the corpus may not touch.
+# One pattern per line; `*` matches any characters. Matched against the
+# file names in Tectonic's full TeX Live bundle. Files the built-in bundle
+# (or a pack this one depends on) already has are left out automatically.
+
+# EC (T1-encoded Computer Modern, i.e. \usepackage[T1]{fontenc} without
+# lmodern): metrics for all sizes, cm-super outlines for the common shapes.
+ec*.tfm
+tc*.tfm
+cm-super-t1.enc
+cm-super-ts1.enc
+sfrm*.pfb
+sfti*.pfb
+sfbx*.pfb
+sfsl*.pfb
+sftt*.pfb
+sfcc*.pfb
+sfbi*.pfb
+sfss*.pfb
+sfsx*.pfb

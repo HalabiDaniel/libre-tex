@@ -1,0 +1,85 @@
+% Core academic article: amsmath, graphicx, geometry, hyperref, xcolor, booktabs.
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{caption,subcaption,float}
+\usepackage{enumitem}
+\usepackage{siunitx}
+\usepackage{listings}
+\usepackage{csquotes}
+\usepackage{lipsum}
+\usepackage{url}
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+\usepackage{cleveref}
+
+\newtheorem{theorem}{Theorem}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\title{A Sample Article}
+\author{LibreTeX}
+\date{\today}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\begin{abstract}
+\lipsum[1]
+\end{abstract}
+
+\section{Mathematics}\label{sec:math}
+Inline $e^{i\pi} + 1 = 0$ and display:
+\begin{equation}\label{eq:gauss}
+  \int_{-\infty}^{\infty} e^{-x^2}\,\mathrm{d}x = \sqrt{\pi}
+\end{equation}
+\begin{align}
+  f(x) &= \sum_{n=0}^{\infty} \frac{f^{(n)}(0)}{n!} x^n \\
+  \mathbb{R} &\subseteq \mathbb{C}, \quad \mathcal{O}(n \log n)
+\end{align}
+\begin{theorem}
+For all $n \in \mathbb{N}$, $\binom{n}{k} = \binom{n}{n-k}$.
+\end{theorem}
+\begin{proof}
+Trivial.
+\end{proof}
+See \cref{eq:gauss} and \cref{sec:math}; \SI{9.81}{\metre\per\second\squared}.
+\enquote{Quoted}.
+
+\section{Figures and tables}
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{0.45\textwidth}
+    \includegraphics[width=\linewidth]{example-image-a}
+    \caption{A}
+  \end{subfigure}
+  \begin{subfigure}{0.45\textwidth}
+    \includegraphics[width=\linewidth]{example-image-b.pdf}
+    \caption{B}
+  \end{subfigure}
+  \caption{Example images.}
+\end{figure}
+\begin{table}[htbp]
+  \centering
+  \begin{tabular}{lrr}
+    \toprule
+    Item & Qty & Price \\
+    \midrule
+    Apples & 3 & 1.20 \\
+    \textcolor{red}{Pears} & 5 & 2.50 \\
+    \bottomrule
+  \end{tabular}
+  \caption{A booktabs table.}
+\end{table}
+\begin{itemize}[noitemsep]
+  \item One \url{https://example.org}
+  \item Two
+\end{itemize}
+\begin{lstlisting}[language=Python]
+def f(x):
+    return x ** 2
+\end{lstlisting}
+\end{document}
