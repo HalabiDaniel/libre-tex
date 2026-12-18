@@ -231,9 +231,15 @@ depends = ["graphics"]
 Keep the built-in bundle (`bundle/base/`) small: it is in every download
 of the program.
 
+### Releasing
+
+See [docs/RELEASING.md](docs/RELEASING.md) for testing a build on Windows
+and publishing a release and its packs.
+
 ## License
 
-LibreTeX is dual-licensed under MIT or Apache-2.0. The executable also
+LibreTeX is dual-licensed under the [MIT](LICENSE-MIT) or
+[Apache-2.0](LICENSE-APACHE) license, at your option. The executable also
 contains Tectonic (MIT), PDFium (BSD-3-Clause / Apache-2.0) and TeX Live
 packages and fonts under their own free licenses (mostly LPPL, GPL, OFL
 and public domain).
