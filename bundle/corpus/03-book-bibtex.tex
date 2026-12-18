@@ -1,0 +1,14 @@
+% Book class with natbib + BibTeX.
+\documentclass{book}
+\usepackage[numbers]{natbib}
+\usepackage{hyperref}
+\begin{document}
+\frontmatter
+\tableofcontents
+\mainmatter
+\chapter{Citations}
+Knuth wrote about TeX \citep{knuth84}; Lamport about \LaTeX{} \citet{lamport94}.
+\nocite{*}
+\bibliographystyle{plainnat}
+\bibliography{refs}
+\end{document}

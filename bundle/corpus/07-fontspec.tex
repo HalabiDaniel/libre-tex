@@ -1,0 +1,28 @@
+% OpenType fonts through fontspec and unicode-math.
+% Fonts shipped inside the offline bundle are loaded by *file name*;
+% font *names* (e.g. "Arial") are looked up among the system's fonts.
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{texgyretermes}[
+  Extension = .otf,
+  UprightFont = *-regular, BoldFont = *-bold,
+  ItalicFont = *-italic, BoldItalicFont = *-bolditalic]
+\setsansfont{texgyreheros}[
+  Extension = .otf,
+  UprightFont = *-regular, BoldFont = *-bold,
+  ItalicFont = *-italic, BoldItalicFont = *-bolditalic]
+\setmonofont{texgyrecursor}[
+  Extension = .otf,
+  UprightFont = *-regular, BoldFont = *-bold,
+  ItalicFont = *-italic, BoldItalicFont = *-bolditalic]
+\setmathfont{latinmodern-math.otf}
+\begin{document}
+Serif text, \textsf{sans}, \texttt{mono}, \textbf{bold}, \textit{italic}.
+Unicode: café, naïve, Œuvre, ß, ł, ő.
+\[ ∫_0^1 x^2 \,dx = \frac{1}{3}, \quad α + β = γ \]
+{\fontspec{lmroman10-regular.otf}Latin Modern} {\fontspec{texgyrepagella-regular.otf}Pagella}
+{\fontspec{texgyrebonum-regular.otf}Bonum} {\fontspec{texgyreschola-regular.otf}Schola}
+\setmathfont{texgyrepagella-math.otf}
+\[ \sum_{k=1}^n k = \frac{n(n+1)}{2} \]
+\end{document}

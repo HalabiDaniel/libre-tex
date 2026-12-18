@@ -1,0 +1,180 @@
+# Files a document can load on demand that the corpus may not touch.
+# One pattern per line; `*` matches any characters. Matched against the
+# file names in Tectonic's full TeX Live bundle.
+
+# TikZ / PGF / pgfplots libraries
+tikzlibrary*.code.tex
+pgflibrary*.code.tex
+pgfplotslibrary*.code.tex
+
+# Beamer themes
+beamertheme*.sty
+beamercolortheme*.sty
+beamerfonttheme*.sty
+beamerinnertheme*.sty
+beameroutertheme*.sty
+
+# Babel and polyglossia language support
+gloss-*.ldf
+english.ldf
+french.ldf
+babel-french.tex
+germanb.ldf
+ngermanb.ldf
+spanish.ldf
+italian.ldf
+portuges.ldf
+dutch.ldf
+polish.ldf
+catalan.ldf
+swedish.ldf
+danish.ldf
+norsk.ldf
+finnish.ldf
+czech.ldf
+greek.ldf
+russianb.ldf
+ukraineb.ldf
+turkish.ldf
+
+# Common BibTeX styles
+plain.bst
+alpha.bst
+abbrv.bst
+unsrt.bst
+ieeetr.bst
+acm.bst
+siam.bst
+apalike.bst
+plainnat.bst
+abbrvnat.bst
+unsrtnat.bst
+IEEEtran.bst
+
+# OpenType text and math fonts
+lmroman*.otf
+lmsans*.otf
+lmmono*.otf
+latinmodern-math.otf
+texgyre*.otf
+
+# Example images from the mwe package
+example-image*
+
+# Commonly used document classes and packages
+IEEEtran.cls
+scrbook.cls
+scrreprt.cls
+memoir.cls
+standalone.cls
+standalone.cfg
+
+# Type 1 fonts for classic (pdfTeX-style) documents. xdvipdfmx cannot make
+# bitmap fonts, so every size a document uses must be present as .pfb.
+# Computer Modern and AMS symbols
+# (only the standard CM families: cm*.pfb would also pull in CM-Unicode,
+# CM-LGC and others)
+cmr*.pfb
+cmmi*.pfb
+cmsy*.pfb
+cmbsy*.pfb
+cmex*.pfb
+cmbx*.pfb
+cmb1*.pfb
+cmbxsl*.pfb
+cmbxti*.pfb
+cmti*.pfb
+cmtt*.pfb
+cmsl*.pfb
+cmsltt*.pfb
+cmitt*.pfb
+cmcsc*.pfb
+cmtcsc*.pfb
+cmu1*.pfb
+cmvtt*.pfb
+cmtex*.pfb
+cmdunh*.pfb
+cmff*.pfb
+cmfi*.pfb
+cmfib*.pfb
+cminch*.pfb
+cmss1*.pfb
+cmss8*.pfb
+cmss9*.pfb
+cmssbx*.pfb
+cmssi*.pfb
+cmssdc*.pfb
+cmssq*.pfb
+cmssqi*.pfb
+cmr*.tfm
+cmmi*.tfm
+cmsy*.tfm
+cmbsy*.tfm
+cmex*.tfm
+cmbx*.tfm
+cmb1*.tfm
+cmbxsl*.tfm
+cmbxti*.tfm
+cmti*.tfm
+cmtt*.tfm
+cmsl*.tfm
+cmsltt*.tfm
+cmitt*.tfm
+cmcsc*.tfm
+cmtcsc*.tfm
+cmu1*.tfm
+cmvtt*.tfm
+cmtex*.tfm
+cmdunh*.tfm
+cmff*.tfm
+cmfi*.tfm
+cmfib*.tfm
+cminch*.tfm
+cmss1*.tfm
+cmss8*.tfm
+cmss9*.tfm
+cmssbx*.tfm
+cmssi*.tfm
+cmssdc*.tfm
+cmssq*.tfm
+cmssqi*.tfm
+msam*.pfb
+msam*.tfm
+msbm*.pfb
+msbm*.tfm
+eufm*.pfb
+eufm*.tfm
+eurm*.pfb
+eurm*.tfm
+eusm*.pfb
+eusm*.tfm
+euex*.pfb
+euex*.tfm
+# Latin Modern (\usepackage{lmodern}) in Type 1
+lm*.pfb
+lmodern.sty
+lm-*.enc
+ec-lm*.tfm
+rm-lm*.tfm
+ts1-lm*.tfm
+t1lm*.fd
+ot1lm*.fd
+omllm*.fd
+omslm*.fd
+omxlm*.fd
+ts1lm*.fd
+# EC (T1-encoded Computer Modern, i.e. \usepackage[T1]{fontenc} without
+# lmodern): metrics for all sizes, cm-super outlines for the common shapes.
+ec*.tfm
+tc*.tfm
+cm-super-t1.enc
+cm-super-ts1.enc
+sfrm*.pfb
+sfti*.pfb
+sfbx*.pfb
+sfsl*.pfb
+sftt*.pfb
+sfcc*.pfb
+sfbi*.pfb
+sfss*.pfb
+sfsx*.pfb

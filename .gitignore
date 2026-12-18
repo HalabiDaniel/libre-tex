@@ -1,0 +1,6 @@
+/target
+/bundle/*.zip
+/bundle/*.ttb
+/bundle/work
+/vendor/pdfium
+*.synctex.gz

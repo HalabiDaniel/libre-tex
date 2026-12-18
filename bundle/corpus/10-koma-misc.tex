@@ -1,0 +1,22 @@
+% KOMA-Script plus assorted popular packages.
+\documentclass{scrartcl}
+\usepackage{microtype}
+\usepackage{tcolorbox}
+\usepackage[ruled,vlined]{algorithm2e}
+\usepackage{wrapfig}
+\usepackage{colortbl}
+\usepackage{etoolbox}
+\usepackage{xparse}
+\usepackage{lipsum}
+\begin{document}
+\section{Boxes}
+\begin{tcolorbox}[title=Note]
+Boxed content.
+\end{tcolorbox}
+\begin{algorithm}
+\KwData{$n$}
+\While{$n > 1$}{$n \leftarrow n/2$\;}
+\caption{Halving}
+\end{algorithm}
+\lipsum[2]
+\end{document}

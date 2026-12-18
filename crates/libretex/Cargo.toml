@@ -1,0 +1,39 @@
+[package]
+name = "libretex"
+description = "LibreTeX: a free, lightweight, offline LaTeX editor and compiler"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "libretex"
+path = "src/main.rs"
+
+[features]
+default = ["engine", "pdf-dynamic"]
+# Embedded Tectonic TeX engine.
+engine = ["libretex-tex/engine"]
+# PDF preview, loading the PDFium shared library at run time. With
+# LIBRETEX_EMBED_PDFIUM=<path to pdfium.dll> at build time the library is
+# compiled into the executable and unpacked to the cache folder on first use
+# (release builds: one .exe). Without it, PDFium is looked up next to the
+# executable (pdfium.dll / libpdfium.so), which is convenient for development.
+pdf-dynamic = ["dep:pdfium-render"]
+# PDF preview with PDFium linked statically. Requires PDFIUM_STATIC_LIB_PATH
+# pointing at a static PDFium library, which you have to build yourself.
+pdf-static = ["dep:pdfium-render", "pdfium-render/static"]
+
+[dependencies]
+libretex-core.workspace = true
+libretex-tex.workspace = true
+eframe = { version = "0.38", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "links", "wayland", "wgpu", "x11"] }
+egui = { version = "0.38", features = ["monochrome_emoji_fonts"] }
+egui_extras = { version = "0.38", features = ["file", "image"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "bmp"] }
+syntect = { version = "5.3", default-features = false, features = ["default-fancy"] }
+rfd = "0.18"
+notify = "9"
+pdfium-render = { version = "0.9", default-features = false, features = ["thread_safe", "pdfium_latest"], optional = true }
+log.workspace = true

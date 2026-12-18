@@ -1,0 +1,27 @@
+[package]
+name = "libretex-tex"
+description = "Embedded Tectonic (XeTeX) engine and offline package bundle for LibreTeX"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+build = "build.rs"
+
+[features]
+default = ["engine"]
+# The real TeX engine. Disable to build the UI quickly without the C/C++
+# toolchain Tectonic needs (compiles then report "engine not available").
+engine = ["dep:tectonic", "dep:tectonic_bundles", "dep:tectonic_io_base", "dep:tectonic_status_base", "dep:tectonic_errors"]
+
+[dependencies]
+# No default features: no network code, no HTTP client, no TLS. LibreTeX
+# never downloads anything at run time.
+tectonic = { version = "0.17", default-features = false, optional = true }
+tectonic_bundles = { version = "0.4", default-features = false, optional = true }
+tectonic_io_base = { version = "0.6", optional = true }
+tectonic_status_base = { version = "0.2", optional = true }
+tectonic_errors = { version = "0.3", optional = true }
+
+[dev-dependencies]
+tempfile = "3"

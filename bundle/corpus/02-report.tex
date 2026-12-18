@@ -1,0 +1,30 @@
+% Report class with babel (several languages) and common layout packages.
+\documentclass[12pt]{report}
+\usepackage[ngerman,french,spanish,italian,english]{babel}
+\usepackage{fancyhdr}
+\usepackage{setspace}
+\usepackage{titlesec}
+\usepackage{tabularx,longtable,multirow,array}
+\usepackage[table]{xcolor}
+\usepackage{appendix}
+\usepackage{parskip}
+\usepackage{hyperref}
+\pagestyle{fancy}
+\onehalfspacing
+\begin{document}
+\chapter{Introduction}
+Hello. \selectlanguage{french}Bonjour, à bientôt. \selectlanguage{ngerman}Grüße.
+\selectlanguage{spanish}¡Hola! \selectlanguage{italian}Ciao. \selectlanguage{english}
+\section{Tables}
+\begin{tabularx}{\textwidth}{|X|c|}
+\hline
+\rowcolor{gray!20} Long column & \multirow{2}{*}{Merged} \\
+\cline{1-1}
+Text & \\
+\hline
+\end{tabularx}
+\begin{appendices}
+\chapter{Extra}
+More.
+\end{appendices}
+\end{document}
