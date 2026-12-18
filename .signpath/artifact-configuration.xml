@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  SignPath artifact configuration for LibreTeX releases. Paste it into the
+  SignPath project (Artifact configurations > Edit). The CI release job
+  uploads the LibreTeX-windows-x64 artifact (a ZIP with LibreTeX.exe) and
+  passes the release version, so only an exe whose version information says
+  "LibreTeX" and that version can be signed.
+-->
+<artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+  <parameters>
+    <parameter name="version" required="true" />
+  </parameters>
+  <zip-file>
+    <pe-file path="LibreTeX.exe" product-name="LibreTeX" product-version="${version}">
+      <authenticode-sign />
+    </pe-file>
+  </zip-file>
+</artifact-configuration>

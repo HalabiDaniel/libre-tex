@@ -176,6 +176,73 @@ file names and are skipped, changed ones are added under new names, and
 `index.json` is replaced last. Users who already installed a pack see
 **Update** when it changed.
 
+## Code signing
+
+Releases can be signed for free through
+[SignPath Foundation](https://signpath.org/), which signs open source
+projects with its own certificate (the publisher Windows shows is
+"SignPath Foundation"). Until it is set up, the signing step in the
+release job is skipped and releases are unsigned.
+
+The project already meets SignPath's technical requirements: the exe is
+built by GitHub Actions on GitHub-hosted runners, it carries version
+information (product name "LibreTeX" and the version from `Cargo.toml`),
+and the README has the required **Code signing policy**, privacy and
+uninstall sections. Read their
+[conditions](https://signpath.org/terms) before applying.
+
+### 1. Apply
+
+1. Make sure the repository is public and at least one release is
+   published (SignPath only accepts projects that are already released).
+2. Turn on two-factor authentication on GitHub (and later on SignPath).
+3. Apply on [signpath.org](https://signpath.org/) and wait for approval.
+   This is a manual review and can take a while.
+
+### 2. Set up SignPath
+
+Once approved, in [SignPath](https://app.signpath.io):
+
+1. Add the predefined trusted build system **GitHub.com** to your
+   organization and link it to the LibreTeX project.
+2. Optionally install the [SignPath GitHub App](https://github.com/apps/signpath)
+   on the repository.
+3. In the project, open the artifact configuration and paste
+   [`.signpath/artifact-configuration.xml`](../.signpath/artifact-configuration.xml).
+   Make it the default.
+4. Check the signing policy for releases (usually `release-signing`) and
+   make yourself its approver.
+5. Add a CI user with the **Submitter** role on that signing policy, and
+   copy its API token.
+6. Note the organization ID (organization settings) and the project's
+   slug.
+
+### 3. Connect GitHub
+
+In the repository: **Settings → Secrets and variables → Actions**.
+
+- **Secrets** tab: add `SIGNPATH_API_TOKEN` with the CI user's API token.
+- **Variables** tab: add `SIGNPATH_ORGANIZATION_ID` with the organization
+  ID. If the project slug isn't `libre-tex`, or the policy slug isn't
+  `release-signing`, also add `SIGNPATH_PROJECT_SLUG` or
+  `SIGNPATH_SIGNING_POLICY_SLUG`.
+
+Setting `SIGNPATH_ORGANIZATION_ID` turns signing on.
+
+### 4. Release
+
+Tag a release as in section 4. The release job now stops at **Sign
+LibreTeX.exe** and SignPath asks you to approve the request (by email and
+on its website). Approve it within 2 hours: the job then downloads the
+signed exe and publishes it. If you miss the window, or the request is
+denied, nothing is published; use **Re-run failed jobs** on the run.
+
+The version in the tag must match the version in `Cargo.toml`
+(`v0.2.0` and `0.2.0`), or SignPath refuses to sign.
+
+To check a download: right-click `LibreTeX.exe` → **Properties** →
+**Digital Signatures**.
+
 ## Troubleshooting
 
 - **The release job didn't run:** it only runs for tags starting with `v`,
@@ -185,7 +252,8 @@ file names and are skipped, changed ones are added under new names, and
   **Read and write permissions**.
 - **The app says it can't fetch the pack list:** the repository is still
   private, or no `v*` release has been published yet.
-- **SmartScreen warnings for every user:** the exe isn't code-signed.
-  Signing needs a certificate; open source projects can get one for free
-  from [SignPath Foundation](https://signpath.org). The warning also fades
-  as more people download a given release.
+- **SmartScreen warnings for every user:** the exe isn't code-signed yet
+  (see [Code signing](#code-signing)). Even signed, a new release can show
+  a warning until enough people have downloaded it.
+- **Signing fails with a metadata error:** the tag and the version in
+  `Cargo.toml` differ.
