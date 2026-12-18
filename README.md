@@ -1,9 +1,18 @@
 # LibreTeX
 
+[![Latest release](https://img.shields.io/github/v/release/HalabiDaniel/libre-tex?label=download)](https://github.com/HalabiDaniel/libre-tex/releases/latest/download/LibreTeX.exe)
+[![CI](https://github.com/HalabiDaniel/libre-tex/actions/workflows/ci.yml/badge.svg)](https://github.com/HalabiDaniel/libre-tex/actions/workflows/ci.yml)
+[![License: MIT or Apache-2.0](https://img.shields.io/badge/license-MIT%20or%20Apache--2.0-blue)](#license)
+
 A free, open source LaTeX editor and compiler for Windows, written in Rust.
 One executable, no installation and no TeX distribution. It is a
 lightweight offline alternative to Overleaf and to the big desktop LaTeX
 setups: the essentials are built in, and more packages are one click away.
+
+**[⬇ Download LibreTeX.exe](https://github.com/HalabiDaniel/libre-tex/releases/latest/download/LibreTeX.exe)**
+for Windows 10 and 11 (64-bit) · [All releases](https://github.com/HalabiDaniel/libre-tex/releases)
+
+![LibreTeX: the project, the source and the live PDF preview side by side](docs/images/screenshot.png)
 
 - **Smart editor:** syntax highlighting, autocompletion for commands,
   environments, `\ref`/`\cite` keys, packages and image paths,
@@ -27,9 +36,13 @@ goes online when you ask for packages (see [Privacy](#privacy)).
 
 ## Getting started
 
-1. Download `LibreTeX.exe` and run it. There is nothing to install.
+1. [Download `LibreTeX.exe`](https://github.com/HalabiDaniel/libre-tex/releases/latest/download/LibreTeX.exe)
+   and run it. There is nothing to install. Put it anywhere, for example
+   in a `LibreTeX` folder in your user folder, and pin it to the taskbar.
+   Until releases are code signed, Windows SmartScreen may say "Windows
+   protected your PC": click **More info → Run anyway**.
 2. **File → Open project folder…** (Ctrl+O) and pick the folder of your
-   project, or **File → New project…** to start from a template.
+   project, or **File → New project…** to start a new document.
 3. Edit. The preview updates a moment after you stop typing; press
    Ctrl+Enter or F5 to compile right away.
 
