@@ -3103,6 +3103,7 @@ version = "0.1.0"
 dependencies = [
  "sha2",
  "tectonic",
+ "tectonic_bridge_icu",
  "tectonic_bundles",
  "tectonic_errors",
  "tectonic_io_base",

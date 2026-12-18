@@ -45,6 +45,14 @@ Wraps Tectonic (`default-features = false`, so it has no network code):
 
 - `build.rs` embeds `bundle/libretex-bundle.zip` with `include_bytes!`
   when it exists (or `LIBRETEX_EMBED_BUNDLE` names another file).
+- With `LIBRETEX_ICU_DATA` set to ICU's data file (`icudt<NN>l.dat`, the
+  same major version as the linked ICU), `build.rs` also keeps only the
+  ICU data XeTeX uses (line breaking, character set converters,
+  normalization and the locale fallback tables), about 9 of 30 MB. The
+  result is compiled in as ICU's own data symbol `icudt<NN>_dat`, which
+  replaces the full data library in a static build, and `engine` installs
+  it with `udata_setCommonData` before the first compile. The
+  `icu_converters_and_line_breaking` test covers it.
 - `bundle` picks the bundle at run time: `LIBRETEX_BUNDLE`, then
   `libretex-bundle.zip` next to the executable, then the embedded one.
   The zip is read straight from memory. `LayeredBundle` puts the

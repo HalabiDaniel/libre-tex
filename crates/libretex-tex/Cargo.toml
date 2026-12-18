@@ -12,7 +12,7 @@ build = "build.rs"
 default = ["engine"]
 # The real TeX engine. Disable to build the UI quickly without the C/C++
 # toolchain Tectonic needs (compiles then report "engine not available").
-engine = ["dep:tectonic", "dep:tectonic_bundles", "dep:tectonic_io_base", "dep:tectonic_status_base", "dep:tectonic_errors", "dep:sha2"]
+engine = ["dep:tectonic", "dep:tectonic_bundles", "dep:tectonic_io_base", "dep:tectonic_status_base", "dep:tectonic_errors", "dep:sha2", "dep:tectonic_bridge_icu"]
 
 [dependencies]
 # No default features: no network code, no HTTP client, no TLS. The engine
@@ -24,6 +24,9 @@ tectonic_io_base = { version = "0.6", optional = true }
 tectonic_status_base = { version = "0.2", optional = true }
 tectonic_errors = { version = "0.3", optional = true }
 sha2 = { workspace = true, optional = true }
+# Not used directly: depending on it tells build.rs where the ICU headers
+# are, so it can check that trimmed ICU data matches the linked ICU.
+tectonic_bridge_icu = { version = "0.2", optional = true }
 
 [dev-dependencies]
 tempfile = "3"

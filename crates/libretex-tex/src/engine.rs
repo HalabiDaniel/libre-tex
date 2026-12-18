@@ -14,6 +14,38 @@ use crate::{CompileOutput, CompileRequest, EngineMessage, MessageLevel};
 /// XeTeX, BibTeX and xdvipdfmx keep process-global state: one at a time.
 static ENGINE_LOCK: Mutex<()> = Mutex::new(());
 
+/// ICU data trimmed to what the engine uses, when the build had it (see
+/// `icu` in build.rs).
+#[cfg(libretex_trimmed_icu)]
+mod icu_data {
+    include!(concat!(env!("OUT_DIR"), "/icu_data.rs"));
+
+    /// Makes ICU read the trimmed data. In a static build it is already
+    /// ICU's built-in data (it replaces `icudt<NN>_dat`); this also covers
+    /// builds that link ICU's data library, and keeps the data from being
+    /// left out by the linker.
+    pub(crate) fn install() {
+        static ONCE: std::sync::Once = std::sync::Once::new();
+        ONCE.call_once(|| {
+            let mut err = 0;
+            // SAFETY: the data is a valid ICU common data file that lives
+            // for the whole program, aligned as ICU requires.
+            unsafe { udata_set_common_data(ICU_DATA.0.as_ptr(), &mut err) };
+            if err > 0 {
+                eprintln!("libretex: ICU did not accept the built-in data (error {err})");
+            }
+        });
+    }
+}
+
+/// Size of the trimmed ICU data compiled into this build, if any.
+pub fn trimmed_icu_data_len() -> Option<usize> {
+    #[cfg(libretex_trimmed_icu)]
+    return Some(icu_data::ICU_DATA.0.len());
+    #[cfg(not(libretex_trimmed_icu))]
+    None
+}
+
 /// Collects driver messages instead of printing them to a terminal.
 #[derive(Default)]
 struct CollectingStatus {
@@ -47,6 +79,8 @@ impl StatusBackend for CollectingStatus {
 pub fn compile_with_bundle(req: &CompileRequest, mut bundle: Box<dyn Bundle>) -> CompileOutput {
     let start = std::time::Instant::now();
     let _guard = ENGINE_LOCK.lock().unwrap_or_else(|p| p.into_inner());
+    #[cfg(libretex_trimmed_icu)]
+    icu_data::install();
     let digest = bundle.get_digest().ok().map(|d| d.to_string());
 
     let main = req.main_file.as_path();
