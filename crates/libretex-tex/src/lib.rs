@@ -15,7 +15,7 @@ mod bundle;
 mod engine;
 
 #[cfg(feature = "engine")]
-pub use bundle::{RecordingBundle, open_bundle};
+pub use bundle::{LayeredBundle, RecordingBundle, layered_over, open_bundle, open_layered};
 #[cfg(feature = "engine")]
 pub use engine::compile_with_bundle;
 
@@ -37,6 +37,9 @@ pub struct CompileRequest {
     /// Where the compiled LaTeX format (`.fmt`) is cached. Generating it
     /// takes a few seconds and happens once per bundle version.
     pub format_cache_dir: PathBuf,
+    /// Package layers read before the built-in bundle, highest priority
+    /// first: folders of imported files and installed pack zips.
+    pub extra_layers: Vec<PathBuf>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -94,7 +97,7 @@ pub fn compile(req: &CompileRequest) -> CompileOutput {
     #[cfg(feature = "engine")]
     {
         let start = std::time::Instant::now();
-        let mut out = match open_bundle() {
+        let mut out = match open_layered(&req.extra_layers) {
             Ok(b) => compile_with_bundle(req, b),
             Err(e) => CompileOutput::failed(e),
         };

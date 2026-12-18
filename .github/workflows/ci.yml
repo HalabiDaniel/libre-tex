@@ -14,9 +14,9 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  # Builds the curated offline package bundle from Tectonic's TeX Live
-  # bundle and checks that every corpus document compiles against it.
-  # Cached until the corpus, the extra-file list or the bundler changes.
+  # Builds the built-in bundle and the downloadable packs from Tectonic's
+  # TeX Live bundle, checking that every corpus document compiles against
+  # them. Cached until the definitions or the bundler change.
   bundle:
     runs-on: ubuntu-latest
     steps:
@@ -24,8 +24,10 @@ jobs:
       - id: cache
         uses: actions/cache@v4
         with:
-          path: bundle/libretex-bundle.zip
-          key: bundle-${{ hashFiles('bundle/corpus/**', 'bundle/extra-files.txt', 'crates/libretex-bundler/**', 'crates/libretex-tex/src/**', 'Cargo.lock') }}
+          path: |
+            bundle/libretex-bundle.zip
+            bundle/dist/packs
+          key: bundle-${{ hashFiles('bundle/base/**', 'bundle/packs/**', 'bundle/kits.toml', 'crates/libretex-bundler/**', 'crates/libretex-tex/src/**', 'crates/libretex-core/src/packs.rs', 'Cargo.lock') }}
       - name: Install TeX engine build dependencies
         if: steps.cache.outputs.cache-hit != 'true'
         run: sudo apt-get update && sudo apt-get install -y libharfbuzz-dev libicu-dev libgraphite2-dev libfontconfig1-dev libfreetype-dev pkg-config
@@ -35,13 +37,18 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true'
         with:
           key: bundler
-      - name: Build bundle
+      - name: Build built-in bundle and packs
         if: steps.cache.outputs.cache-hit != 'true'
-        run: cargo run --release -p libretex-bundler
+        run: cargo run --release -p libretex-bundler -- all
       - uses: actions/upload-artifact@v4
         with:
           name: libretex-bundle
           path: bundle/libretex-bundle.zip
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: libretex-packs
+          path: bundle/dist/packs/
           retention-days: 7
 
   linux:
@@ -54,7 +61,7 @@ jobs:
           name: libretex-bundle
           path: bundle
       - name: Install build dependencies
-        run: sudo apt-get update && sudo apt-get install -y libharfbuzz-dev libicu-dev libgraphite2-dev libfontconfig1-dev libfreetype-dev libgtk-3-dev libxkbcommon-dev pkg-config
+        run: sudo apt-get update && sudo apt-get install -y libharfbuzz-dev libicu-dev libgraphite2-dev libfontconfig1-dev libfreetype-dev libgtk-3-dev libxkbcommon-dev libssl-dev pkg-config
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy, rustfmt
@@ -118,6 +125,9 @@ jobs:
           name: LibreTeX-windows-x64
           path: dist/
 
+  # A version tag publishes LibreTeX.exe, and the packs built from the
+  # same commit to the `packs` release that the app downloads from (its
+  # index.json URL never changes).
   release:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [linux, windows]
@@ -129,7 +139,23 @@ jobs:
         with:
           name: LibreTeX-windows-x64
           path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: libretex-packs
+          path: packs
       - uses: softprops/action-gh-release@v2
         with:
           files: dist/LibreTeX.exe
           generate_release_notes: true
+      - name: Publish packs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view packs >/dev/null 2>&1 || gh release create packs \
+            --title "LibreTeX packs" --latest=false \
+            --notes "Package packs downloaded by LibreTeX's Packages window. Updated by every release."
+          # Pack zips are named by content, so existing ones are untouched;
+          # index.json is replaced last so it never names a missing file.
+          gh release upload packs packs/*.zip --clobber
+          gh release upload packs packs/index.json --clobber

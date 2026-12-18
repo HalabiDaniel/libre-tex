@@ -10,11 +10,13 @@
 //! * [`completion`] – context-aware LaTeX autocompletion.
 //! * [`editing`] – "smart editor" text transformations (auto-closing pairs,
 //!   `\begin`/`\end` completion, indentation, comment toggling).
+//! * [`packs`] – optional package packs, kits and imported packages.
 //! * [`settings`] – persisted user preferences (portable or per-user).
 
 pub mod completion;
 pub mod editing;
 pub mod log;
+pub mod packs;
 pub mod project;
 pub mod settings;
 pub mod structure;

@@ -1,0 +1,25 @@
+# One-click collections of packs, shown at the top of the Packages window.
+
+[[kit]]
+id = "student"
+name = "Student"
+description = "Reports, theses and slides: academic writing, graphics, presentations and fonts."
+packs = ["academic", "graphics", "presentations", "fonts"]
+
+[[kit]]
+id = "researcher"
+name = "Researcher"
+description = "Everything a student needs, plus journal classes, science packages, classic fonts and languages."
+packs = ["academic", "graphics", "presentations", "fonts", "science", "classic-fonts", "languages"]
+
+[[kit]]
+id = "presenter"
+name = "Presentations"
+description = "Beamer slides with TikZ graphics and modern fonts."
+packs = ["presentations", "graphics", "fonts"]
+
+[[kit]]
+id = "multilingual"
+name = "Multilingual writing"
+description = "babel and polyglossia with the fonts they need."
+packs = ["languages", "fonts"]

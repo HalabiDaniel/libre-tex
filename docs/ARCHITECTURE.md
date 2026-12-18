@@ -3,11 +3,11 @@
 LibreTeX is one native executable made of four crates.
 
 ```
-libretex (app) ──► libretex-core      projects, log parser, completion, editing, settings
-       │
-       └────────► libretex-tex       Tectonic engine + embedded offline bundle
+libretex (app) ──► libretex-core      projects, log parser, completion, editing,
+       │                              settings, pack index and store
+       └────────► libretex-tex       Tectonic engine, built-in bundle, layering
                        ▲
-libretex-bundler ──────┘              dev tool: builds bundle/libretex-bundle.zip
+libretex-bundler ──────┘              dev tool: builds the built-in bundle and packs
 ```
 
 ## libretex-core
@@ -33,6 +33,11 @@ Pure Rust, no UI and no TeX: everything here is unit-tested.
   the selection), written as pure functions on a string and a selection.
 - `settings` reads and atomically writes `settings.toml`, with portable
   mode.
+- `packs` models the pack index (`index.json`: packs with their size,
+  SHA-256, dependencies and file list, and kits), resolves dependencies,
+  finds the pack that provides a file, keeps the installed packs and
+  imported files in a store folder, imports files, folders and CTAN zips,
+  and reads the missing files out of a failed compile's log.
 
 ## libretex-tex
 
@@ -42,7 +47,12 @@ Wraps Tectonic (`default-features = false`, so it has no network code):
   when it exists (or `LIBRETEX_EMBED_BUNDLE` names another file).
 - `bundle` picks the bundle at run time: `LIBRETEX_BUNDLE`, then
   `libretex-bundle.zip` next to the executable, then the embedded one.
-  The zip is read straight from memory.
+  The zip is read straight from memory. `LayeredBundle` puts the
+  imported-files folder and the installed pack zips on top of it, first
+  match wins. Its digest combines the base digest with a fingerprint of
+  the layers, so the cached format is rebuilt when packs change. The
+  engine keeps the format for the current layers and the two most recent
+  others, and deletes older ones.
 - `engine` runs a compile in memory (`ProcessingSessionBuilder` with
   output files kept in memory), captures the log and status messages,
   and writes the PDF and SyncTeX output atomically. Tectonic's C engines
@@ -52,12 +62,19 @@ Wraps Tectonic (`default-features = false`, so it has no network code):
 
 ## libretex-bundler
 
-Builds the curated bundle. It compiles every document in
-`bundle/corpus/` against Tectonic's full TeX Live bundle (fetched over
-HTTP and cached), records every file the engine opens, adds the
-patterns in `bundle/extra-files.txt`, writes a deflated zip with a
-`SHA256SUM` digest, then compiles the corpus again against the zip
-alone to prove it is complete.
+Builds the built-in bundle (`bundle/base/`) and the packs
+(`bundle/packs/<id>/`). For each, it compiles the documents in `corpus/`
+against Tectonic's full TeX Live bundle (fetched over HTTP and cached),
+records every file the engine opens, and adds the patterns in
+`extra-files.txt`. A pack leaves out what the built-in bundle and its
+dependencies provide. The bundler writes a deterministic zip (fixed
+timestamps, so an unchanged pack keeps its checksum and name), then
+compiles the corpus again against the result alone, layered over the
+base and dependencies, to prove it is complete. Packs are named
+`<id>-<content digest>.zip` and listed with the kits in `index.json`.
+CI publishes them to the `packs` GitHub release on every version tag,
+built from the same commit as the executable, so the packs always match
+its built-in bundle.
 
 ## libretex (the app)
 
@@ -81,6 +98,14 @@ egui/eframe, rendering with wgpu.
   viewport. PDFium is linked statically, compiled into the executable
   and unpacked to the cache folder on first use, or loaded from next to
   the executable.
+- `packs` is the Packages window and the download manager. The pack list
+  is fetched only when the window opens (at most daily) or on request,
+  and cached so it also works offline. Downloads run on a thread with
+  progress and cancel; each zip is size-checked, SHA-256-verified and
+  renamed into place only when complete. A pack zip picked in the
+  importer is installed as a pack. After a failed compile, the Problems
+  panel maps the missing files to packs and offers to install them, and
+  recompiles when they are in.
 - `tree` draws the file tree with context menus and drag-and-drop, and
   watches the project folder with `notify`.
 - `document` is an open text file: it keeps line endings (CRLF files are

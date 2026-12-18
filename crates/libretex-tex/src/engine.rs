@@ -44,9 +44,10 @@ impl StatusBackend for CollectingStatus {
 
 /// Compiles `req` against an explicit bundle. Used by [`crate::compile`] and
 /// by the bundle builder (with a [`crate::RecordingBundle`]).
-pub fn compile_with_bundle(req: &CompileRequest, bundle: Box<dyn Bundle>) -> CompileOutput {
+pub fn compile_with_bundle(req: &CompileRequest, mut bundle: Box<dyn Bundle>) -> CompileOutput {
     let start = std::time::Instant::now();
     let _guard = ENGINE_LOCK.lock().unwrap_or_else(|p| p.into_inner());
+    let digest = bundle.get_digest().ok().map(|d| d.to_string());
 
     let main = req.main_file.as_path();
     let Some(file_name) = main.file_name().map(|n| n.to_string_lossy().into_owned()) else {
@@ -100,6 +101,10 @@ pub fn compile_with_bundle(req: &CompileRequest, bundle: Box<dyn Bundle>) -> Com
         .file_stem()
         .map(|s| s.to_string_lossy().into_owned())
         .unwrap_or_else(|| "texput".into());
+
+    if let Some(d) = &digest {
+        prune_formats(&req.format_cache_dir, d);
+    }
 
     match result {
         Err(_) => {
@@ -186,4 +191,27 @@ fn write_atomically(path: &Path, data: &[u8]) -> std::io::Result<PathBuf> {
         return Err(e);
     }
     Ok(path.to_path_buf())
+}
+
+/// Every change of installed packs or imported files gives the bundle a new
+/// digest and so a new ~20 MB format file. Keep the current one and the two
+/// most recent others (switching back is then instant); delete the rest.
+fn prune_formats(dir: &Path, current: &str) {
+    let mut old: Vec<(std::time::SystemTime, std::path::PathBuf)> = fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|e| {
+            let name = e.file_name().to_string_lossy().into_owned();
+            if !name.ends_with(".fmt") || name.starts_with(current) {
+                return None;
+            }
+            let time = e.metadata().and_then(|m| m.modified()).ok()?;
+            Some((time, e.path()))
+        })
+        .collect();
+    old.sort_by_key(|e| std::cmp::Reverse(e.0));
+    for (_, path) in old.into_iter().skip(2) {
+        let _ = fs::remove_file(path);
+    }
 }

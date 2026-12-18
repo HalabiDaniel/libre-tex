@@ -54,7 +54,14 @@ pub struct Settings {
     pub main_files: BTreeMap<PathBuf, PathBuf>,
     pub pdf_zoom: f32,
     pub show_bad_boxes: bool,
+    /// Where the list of downloadable package packs comes from. An
+    /// `http(s)://` URL, or a local path to an `index.json` (offline mirror).
+    pub packs_index_url: String,
 }
+
+/// The pack index published with LibreTeX releases.
+pub const DEFAULT_PACKS_INDEX_URL: &str =
+    "https://github.com/HalabiDaniel/libre-tex/releases/download/packs/index.json";
 
 impl Default for Settings {
     fn default() -> Self {
@@ -72,6 +79,7 @@ impl Default for Settings {
             main_files: BTreeMap::new(),
             pdf_zoom: 1.0,
             show_bad_boxes: false,
+            packs_index_url: DEFAULT_PACKS_INDEX_URL.to_string(),
         }
     }
 }
@@ -102,6 +110,21 @@ impl Settings {
             return Some(dir.join("libretex-cache"));
         }
         dirs::cache_dir().map(|d| d.join(APP_DIR_NAME))
+    }
+
+    /// Directory for data that must survive cache clean-ups: downloaded
+    /// package packs and imported packages. `%LOCALAPPDATA%\LibreTeX` on
+    /// Windows, or `libretex-data` next to the executable in portable mode.
+    pub fn data_dir() -> Option<PathBuf> {
+        let exe_dir = std::env::current_exe()
+            .ok()
+            .and_then(|p| p.parent().map(Path::to_path_buf));
+        if let Some(dir) = &exe_dir
+            && (dir.join(PORTABLE_MARKER).exists() || dir.join(PORTABLE_SETTINGS).exists())
+        {
+            return Some(dir.join("libretex-data"));
+        }
+        dirs::data_local_dir().map(|d| d.join(APP_DIR_NAME))
     }
 
     pub fn load() -> Settings {
@@ -144,6 +167,9 @@ impl Settings {
         self.pdf_zoom = self.pdf_zoom.clamp(0.25, 5.0);
         self.auto_compile_delay_ms = self.auto_compile_delay_ms.clamp(150, 10_000);
         self.recent_projects.truncate(MAX_RECENT);
+        if self.packs_index_url.trim().is_empty() {
+            self.packs_index_url = DEFAULT_PACKS_INDEX_URL.to_string();
+        }
         self
     }
 

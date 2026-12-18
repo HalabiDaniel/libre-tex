@@ -91,33 +91,65 @@ impl Compiler {
 fn diagnostics_for(out: &CompileOutput) -> Vec<Diagnostic> {
     let mut diags = parse_log(&out.log);
     let has_tex_error = diags.iter().any(|d| d.severity == Severity::Error);
+    let mut engine: Vec<Diagnostic> = Vec::new();
     for m in &out.messages {
         let severity = match m.level {
             MessageLevel::Error => Severity::Error,
             MessageLevel::Warning => Severity::Warning,
             MessageLevel::Note => continue,
         };
-        // "compilation failed: halted on error" just repeats the TeX error.
-        if has_tex_error && severity == Severity::Error && m.text.contains("compilation failed") {
+        // Messages may span lines; show each as one line.
+        let text = m.text.split_whitespace().collect::<Vec<_>>().join(" ");
+        if text.is_empty() {
             continue;
         }
-        // Tectonic also reports TeX errors as "file:line: message"; skip
-        // those already found in the log.
-        if let Some((file, line, _)) = libretex_core::log::parse_file_line_error(&m.text) {
-            let name = file.trim_start_matches("./");
+        // Indented lines continue the previous message (hints).
+        if m.text.starts_with(char::is_whitespace)
+            && let Some(last) = engine.last_mut()
+        {
+            last.message.push(' ');
+            last.message.push_str(&text);
+            continue;
+        }
+        // "compilation failed: halted on error" just repeats the TeX error.
+        if has_tex_error && severity == Severity::Error && text.contains("compilation failed") {
+            continue;
+        }
+        let mut d = Diagnostic {
+            severity,
+            message: text.clone(),
+            file: None,
+            line: None,
+        };
+        // Tectonic also reports TeX messages as "file:line: message"; skip
+        // those already found in the log, make the others clickable.
+        if let Some((file, line, msg)) = libretex_core::log::parse_file_line_error(&text) {
+            let name = file.trim_start_matches("./").to_string();
             if diags.iter().any(|d| {
-                d.line == Some(line) && d.file.as_deref().is_some_and(|f| f.ends_with(name))
+                d.line == Some(line) && d.file.as_deref().is_some_and(|f| f.ends_with(&name))
             }) {
                 continue;
             }
+            d = Diagnostic {
+                severity,
+                message: msg,
+                file: Some(name),
+                line: Some(line),
+            };
         }
-        diags.push(Diagnostic {
-            severity,
-            message: m.text.clone(),
-            file: None,
-            line: None,
-        });
+        // The engine repeats some warnings once per TeX pass.
+        if engine
+            .iter()
+            .any(|e| e.message == d.message && e.line == d.line && e.file == d.file)
+        {
+            continue;
+        }
+        engine.push(d);
     }
+    // Hints were appended after the duplicate check; check again.
+    let mut seen = std::collections::HashSet::new();
+    engine.retain(|d| seen.insert((d.message.clone(), d.file.clone(), d.line)));
+    diags.extend(engine);
     diags.sort_by_key(|d| d.severity);
     diags
 }

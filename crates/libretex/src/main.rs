@@ -10,6 +10,7 @@ mod compiler;
 mod document;
 mod editor;
 mod highlight;
+mod packs;
 mod preview;
 mod tree;
 

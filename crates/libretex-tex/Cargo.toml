@@ -12,16 +12,18 @@ build = "build.rs"
 default = ["engine"]
 # The real TeX engine. Disable to build the UI quickly without the C/C++
 # toolchain Tectonic needs (compiles then report "engine not available").
-engine = ["dep:tectonic", "dep:tectonic_bundles", "dep:tectonic_io_base", "dep:tectonic_status_base", "dep:tectonic_errors"]
+engine = ["dep:tectonic", "dep:tectonic_bundles", "dep:tectonic_io_base", "dep:tectonic_status_base", "dep:tectonic_errors", "dep:sha2"]
 
 [dependencies]
-# No default features: no network code, no HTTP client, no TLS. LibreTeX
-# never downloads anything at run time.
+# No default features: no network code, no HTTP client, no TLS. The engine
+# only reads local files: the built-in bundle, installed packs and imported
+# packages. (Downloading packs is done by the app, on the user's request.)
 tectonic = { version = "0.17", default-features = false, optional = true }
 tectonic_bundles = { version = "0.4", default-features = false, optional = true }
 tectonic_io_base = { version = "0.6", optional = true }
 tectonic_status_base = { version = "0.2", optional = true }
 tectonic_errors = { version = "0.3", optional = true }
+sha2 = { workspace = true, optional = true }
 
 [dev-dependencies]
 tempfile = "3"

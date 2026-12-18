@@ -14,6 +14,7 @@ use libretex_tex::CompileRequest;
 use crate::compiler::Compiler;
 use crate::document::Document;
 use crate::editor::{EditorSettings, FindState, editor_ui};
+use crate::packs::PackManager;
 use crate::preview::Preview;
 use crate::tree::{self, ProjectWatcher, TreeAction, TreeView};
 
@@ -114,6 +115,9 @@ pub struct LibreTexApp {
     status: Option<(String, bool, Instant)>,
     show_log: bool,
     exit_confirmed: bool,
+    packs: PackManager,
+    /// Files the last failed compile could not find.
+    missing: Vec<String>,
 }
 
 impl LibreTexApp {
@@ -144,6 +148,8 @@ impl LibreTexApp {
             status: None,
             show_log: false,
             exit_confirmed: false,
+            packs: PackManager::new(&ctx),
+            missing: Vec::new(),
         };
         app.apply_style(&ctx);
         // Canonical paths, so the file opened here matches the one the
@@ -403,6 +409,30 @@ impl LibreTexApp {
         p.main_file.clone()
     }
 
+    /// Asks for package files (or a folder) and imports them for every
+    /// project.
+    fn import_packages(&mut self, folder: bool) {
+        let dialog = rfd::FileDialog::new().set_title("Import LaTeX packages");
+        let picked: Vec<PathBuf> = if folder {
+            dialog.pick_folder().into_iter().collect()
+        } else {
+            dialog
+                .add_filter(
+                    "LaTeX packages",
+                    &[
+                        "sty", "cls", "zip", "bst", "tex", "def", "cfg", "fd", "ldf", "otf", "ttf",
+                        "pfb", "tfm",
+                    ],
+                )
+                .add_filter("All files", &["*"])
+                .pick_files()
+                .unwrap_or_default()
+        };
+        if !picked.is_empty() {
+            self.packs.import(&picked);
+        }
+    }
+
     fn compile(&mut self) {
         self.autocompile_due = None;
         let Some(main) = self.main_file() else {
@@ -429,6 +459,7 @@ impl LibreTexApp {
             write_outputs: true,
             synctex: self.settings.synctex,
             format_cache_dir: cache,
+            extra_layers: self.packs.layers(),
         });
     }
 
@@ -444,6 +475,11 @@ impl LibreTexApp {
             warnings,
         });
         self.diagnostics = done.diagnostics;
+        self.missing = if done.output.success {
+            Vec::new()
+        } else {
+            libretex_core::packs::missing_files(&done.output.log)
+        };
         self.last_log = done.output.log;
         self.compiled_main = Some(done.main_file);
         if let Some(pdf) = done.output.pdf {
@@ -811,6 +847,18 @@ impl LibreTexApp {
                     self.apply_style(&ctx);
                 }
             });
+            ui.menu_button("Packages", |ui| {
+                if ui.button("Manage packages…").clicked() {
+                    self.packs.show_window(&self.settings.packs_index_url);
+                }
+                ui.separator();
+                if ui.button("Import package files or .zip…").clicked() {
+                    self.import_packages(false);
+                }
+                if ui.button("Import package folder…").clicked() {
+                    self.import_packages(true);
+                }
+            });
             ui.menu_button("Help", |ui| {
                 if ui.button("About LibreTeX").clicked() {
                     self.dialog = Some(Dialog::About);
@@ -1102,6 +1150,19 @@ impl LibreTexApp {
                 });
             return;
         }
+        if !self.missing.is_empty() {
+            let missing = self.missing.clone();
+            let mut import = false;
+            egui::Frame::group(ui.style()).show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                import = self
+                    .packs
+                    .missing_ui(ui, &missing, &self.settings.packs_index_url);
+            });
+            if import {
+                self.import_packages(false);
+            }
+        }
         let mut jump = None;
         let base = self.project.as_ref().map(|p| p.root.clone());
         egui::ScrollArea::vertical()
@@ -1179,8 +1240,33 @@ impl LibreTexApp {
                     ui.label(msg);
                 }
             }
+            if let Some(s) = self.packs.status_line() {
+                ui.spinner();
+                ui.label(s);
+            }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                ui.weak(libretex_tex::bundle_description());
+                let installed = self.packs.store.installed.len();
+                let packs = if installed == 0 {
+                    String::new()
+                } else {
+                    format!(
+                        " + {installed} pack{}",
+                        if installed == 1 { "" } else { "s" }
+                    )
+                };
+                if ui
+                    .add(
+                        egui::Label::new(
+                            RichText::new(format!("{}{packs}", libretex_tex::bundle_description()))
+                                .weak(),
+                        )
+                        .sense(egui::Sense::click()),
+                    )
+                    .on_hover_text("Manage packages")
+                    .clicked()
+                {
+                    self.packs.show_window(&self.settings.packs_index_url);
+                }
                 ui.separator();
                 if let Some(doc) = self.active_doc() {
                     let (l, c) = doc.cursor_line_col;
@@ -1209,6 +1295,14 @@ impl LibreTexApp {
                 .clicked()
             {
                 self.new_project(&ctx);
+            }
+            ui.add_space(6.0);
+            if ui
+                .button(RichText::new("📦  Get more packages…").size(16.0))
+                .on_hover_text("Kits for students and researchers, beamer, TikZ, fonts, languages")
+                .clicked()
+            {
+                self.packs.show_window(&self.settings.packs_index_url);
             }
             ui.add_space(24.0);
             let recents = self.settings.recent_projects.clone();
@@ -1396,6 +1490,13 @@ impl LibreTexApp {
                             ui.label("Line numbers");
                             ui.checkbox(&mut self.settings.line_numbers, "");
                             ui.end_row();
+                            ui.label("Pack list address")
+                                .on_hover_text("Where Packages are downloaded from: a URL, or the path of an index.json on a local or network drive.");
+                            ui.add(
+                                egui::TextEdit::singleline(&mut self.settings.packs_index_url)
+                                    .desired_width(320.0),
+                            );
+                            ui.end_row();
                         });
                     if let Some(p) = Settings::location() {
                         ui.small(format!("Stored in {}", p.display()));
@@ -1529,6 +1630,14 @@ impl eframe::App for LibreTexApp {
 
         // Background events.
         self.poll_compiler();
+        self.packs.poll();
+        if self.packs.changed && !self.packs.busy() {
+            // New packs or imported files: try the document again.
+            self.packs.changed = false;
+            if self.project.is_some() {
+                self.compile();
+            }
+        }
         self.poll_watcher();
         if self.symbols_stale && self.project.is_some() {
             self.refresh_symbols();
@@ -1585,6 +1694,11 @@ impl eframe::App for LibreTexApp {
 
         egui::Panel::top("menu").show(ui, |ui| self.menu_bar(ui));
         egui::Panel::bottom("status").show(ui, |ui| self.status_bar(ui));
+
+        let outcome = self.packs.window(&ctx, &self.settings.packs_index_url);
+        if outcome.import_files || outcome.import_folder {
+            self.import_packages(outcome.import_folder);
+        }
 
         if self.project.is_none() {
             egui::CentralPanel::default().show(ui, |ui| self.welcome(ui));

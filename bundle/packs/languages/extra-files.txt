@@ -1,0 +1,26 @@
+# Files a document can load on demand that the corpus may not touch.
+# One pattern per line; `*` matches any characters. Matched against the
+# file names in Tectonic's full TeX Live bundle. Files the built-in bundle
+# (or a pack this one depends on) already has are left out automatically.
+
+gloss-*.ldf
+english.ldf
+french.ldf
+babel-french.tex
+germanb.ldf
+ngermanb.ldf
+spanish.ldf
+italian.ldf
+portuges.ldf
+dutch.ldf
+polish.ldf
+catalan.ldf
+swedish.ldf
+danish.ldf
+norsk.ldf
+finnish.ldf
+czech.ldf
+greek.ldf
+russianb.ldf
+ukraineb.ldf
+turkish.ldf

@@ -46,7 +46,7 @@ impl Diagnostic {
 const WRAP: usize = 79;
 
 /// Joins lines TeX split because they hit the 79 column limit.
-fn unwrap_lines(log: &str) -> Vec<String> {
+pub(crate) fn unwrap_lines(log: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     let mut continuing = false;
     for raw in log.lines() {

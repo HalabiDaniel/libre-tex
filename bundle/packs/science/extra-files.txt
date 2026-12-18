@@ -1,0 +1,12 @@
+# Files a document can load on demand that the corpus may not touch.
+# One pattern per line; `*` matches any characters. Matched against the
+# file names in Tectonic's full TeX Live bundle. Files the built-in bundle
+# (or a pack this one depends on) already has are left out automatically.
+
+# Journal and conference classes
+elsarticle*.bst
+IEEEtran.cls
+revtex4-2.cls
+aps*.rtx
+aip*.rtx
+apsrev4-2.bst

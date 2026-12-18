@@ -37,3 +37,6 @@ rfd = "0.18"
 notify = "9"
 pdfium-render = { version = "0.9", default-features = false, features = ["thread_safe", "pdfium_latest"], optional = true }
 log.workspace = true
+# Downloads packs when the user asks for them. Native TLS: SChannel and the
+# Windows certificate store, so no extra build tools and corporate proxies work.
+ureq = { version = "3", default-features = false, features = ["native-tls-no-default", "gzip"] }
