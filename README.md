@@ -23,7 +23,7 @@ setups: the essentials are built in, and more packages are one click away.
 
 LibreTeX deliberately has **no** AI features, **no** accounts or sign-up and
 **no** backup or sync service. Your files stay where you put them. It only
-goes online when you click a download button in the Packages window.
+goes online when you ask for packages (see [Privacy](#privacy)).
 
 ## Getting started
 
@@ -60,6 +60,13 @@ the format cache in `%LOCALAPPDATA%\LibreTeX`. To run LibreTeX from a USB
 stick without touching the user profile, put an empty file named
 `libretex.portable` next to `LibreTeX.exe`: settings, packs and cache then
 live next to the executable.
+
+### Uninstalling
+
+Delete `LibreTeX.exe`. To remove its settings, packs and cache too, delete
+the folders `%APPDATA%\LibreTeX` and `%LOCALAPPDATA%\LibreTeX` (in
+portable mode, the `libretex-data` folder next to the executable).
+LibreTeX makes no other changes to your system.
 
 ## Packages
 
@@ -235,6 +242,33 @@ of the program.
 
 See [docs/RELEASING.md](docs/RELEASING.md) for testing a build on Windows
 and publishing a release and its packs.
+
+## Privacy
+
+LibreTeX does not transfer any information to other networked systems
+unless specifically requested by the user. It has no telemetry. The only
+network access is downloading the pack list and packs from the address in
+**Preferences → Pack list address** (by default this repository's GitHub
+releases), when you open the Packages window or click a button to find or
+install a pack. Those downloads are covered by
+[GitHub's privacy statement](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement).
+
+## Code signing policy
+
+Windows releases are signed with free code signing provided by
+[SignPath.io](https://about.signpath.io/), certificate by
+[SignPath Foundation](https://signpath.org/). Signing is being set up:
+releases published before that are unsigned.
+
+- Committers and reviewers: [HalabiDaniel](https://github.com/HalabiDaniel).
+  Changes from anyone else come in as pull requests and are reviewed by a
+  committer before merging.
+- Approvers: [HalabiDaniel](https://github.com/HalabiDaniel) (repository
+  owner).
+
+Only `LibreTeX.exe` built by this repository's GitHub Actions workflow from
+a version tag is signed, and every release is approved by hand. See
+[docs/RELEASING.md](docs/RELEASING.md#code-signing).
 
 ## License
 

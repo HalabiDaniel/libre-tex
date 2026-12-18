@@ -1,10 +1,12 @@
-//! Optionally embeds a PDFium shared library into the executable.
+//! Adds Windows version information to the executable, and optionally
+//! embeds a PDFium shared library into it.
 //!
 //! Set `LIBRETEX_EMBED_PDFIUM` to the path of `pdfium.dll` (or
 //! `libpdfium.so` / `libpdfium.dylib`) when building with the `pdf-dynamic`
 //! feature. The library is unpacked to the cache folder on first use, so the
 //! shipped program is still one file.
 fn main() {
+    windows_resources();
     println!("cargo::rustc-check-cfg=cfg(libretex_embedded_pdfium)");
     println!("cargo::rerun-if-env-changed=LIBRETEX_EMBED_PDFIUM");
     let Some(path) = std::env::var_os("LIBRETEX_EMBED_PDFIUM").filter(|p| !p.is_empty()) else {
@@ -25,4 +27,23 @@ fn main() {
         println!("cargo::rustc-env=LIBRETEX_PDFIUM_PATH={}", path.display());
         println!("cargo::rustc-cfg=libretex_embedded_pdfium");
     }
+}
+
+/// Product name and version shown in the file's Properties and checked by
+/// the code signing service (see `.signpath/`).
+fn windows_resources() {
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
+        return;
+    }
+    let mut res = winresource::WindowsResource::new();
+    res.set("ProductName", "LibreTeX")
+        .set("FileDescription", "LibreTeX")
+        .set("InternalName", "LibreTeX")
+        .set("OriginalFilename", "LibreTeX.exe")
+        .set(
+            "LegalCopyright",
+            "The LibreTeX contributors. MIT or Apache-2.0.",
+        );
+    res.compile()
+        .expect("could not add version information to LibreTeX.exe (is the Windows SDK's rc.exe installed?)");
 }
