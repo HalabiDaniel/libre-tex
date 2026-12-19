@@ -199,6 +199,10 @@ vcpkg install --triplet x64-windows-static-release fontconfig freetype "harfbuzz
 $env:TECTONIC_DEP_BACKEND = "vcpkg"
 $env:VCPKGRS_TRIPLET = "x64-windows-static-release"
 $env:LIBRETEX_EMBED_PDFIUM = "C:\path\to\pdfium\bin\pdfium.dll"
+# Optional, makes the exe about 20 MB smaller: ICU's data file for the ICU
+# version vcpkg installed, from icu4c-<version>-data-bin-l.zip on ICU's
+# GitHub releases. Only the parts TeX uses are kept.
+$env:LIBRETEX_ICU_DATA = "C:\path\to\icudt79l.dat"
 cargo build --release -p libretex
 ```
 

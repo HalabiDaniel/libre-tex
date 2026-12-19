@@ -108,7 +108,13 @@ Only needed if you want to change the code.
    cargo build --release -p libretex
    ```
 
-   The program is `target\release\libretex.exe`.
+   The program is `target\release\libretex.exe`. To make it about 20 MB
+   smaller as CI does, also download `icu4c-<version>-data-bin-l.zip` for
+   the ICU version vcpkg installed (it's in
+   `C:\vcpkg\installed\x64-windows-static-release\include\unicode\uvernum.h`)
+   from [ICU's releases](https://github.com/unicode-org/icu/releases), and
+   set `$env:LIBRETEX_ICU_DATA` to the `icudt<NN>l.dat` inside before
+   building.
 5. Run the tests:
 
    ```powershell

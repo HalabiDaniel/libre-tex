@@ -87,3 +87,61 @@ fn layers_provide_extra_packages() {
     let out = compile(&req(vec![imported]));
     assert!(out.success, "messages: {:?}", out.messages);
 }
+
+/// Exercises the ICU data the engine uses: character set converters
+/// (`\XeTeXdefaultencoding`) and line breaking (`\XeTeXlinebreaklocale`).
+/// Builds with trimmed ICU data (see build.rs) must keep these working.
+#[test]
+fn icu_converters_and_line_breaking() {
+    if !(ENGINE_AVAILABLE && BUNDLE_EMBEDDED) {
+        eprintln!("skipped: no embedded bundle");
+        return;
+    }
+    eprintln!(
+        "trimmed ICU data: {:?} bytes",
+        libretex_tex::trimmed_icu_data_len()
+    );
+    let dir = tempfile::tempdir().unwrap();
+    // 0x80 is the euro sign in windows-1252 but a control character when
+    // read as raw bytes; 0x93 0xFA 0x96 0x7B is 日本 in Shift_JIS.
+    std::fs::write(dir.path().join("cp1252.tex"), b"\\typeout{CP1252:[\x80]}\n").unwrap();
+    std::fs::write(
+        dir.path().join("sjis.tex"),
+        b"\\typeout{SJIS:[\x93\xfa\x96\x7b]}\n",
+    )
+    .unwrap();
+    let main = dir.path().join("main.tex");
+    std::fs::write(
+        &main,
+        "\\documentclass{article}\n\
+         \\XeTeXdefaultencoding \"windows-1252\"\\input{cp1252}\n\
+         \\XeTeXdefaultencoding \"shift_jis\"\\input{sjis}\n\
+         \\XeTeXdefaultencoding \"utf8\"\n\
+         \\begin{document}\n\
+         \\XeTeXlinebreaklocale \"th\" Line breaking with a locale.\n\
+         \\XeTeXlinebreaklocale \"ja\" And another one.\n\
+         \\end{document}\n",
+    )
+    .unwrap();
+    let out = compile(&CompileRequest {
+        main_file: main,
+        output_dir: None,
+        write_outputs: false,
+        synctex: false,
+        format_cache_dir: dir.path().join("formats"),
+        extra_layers: Vec::new(),
+    });
+    assert!(
+        out.success,
+        "messages: {:?}\nlog:\n{}",
+        out.messages, out.log
+    );
+    assert!(out.log.contains("CP1252:[€]"), "log:\n{}", out.log);
+    assert!(out.log.contains("SJIS:[日本]"), "log:\n{}", out.log);
+    assert!(!out.log.contains("nknown encoding"), "log:\n{}", out.log);
+    assert!(
+        !out.log.contains("creating linebreak iterator"),
+        "log:\n{}",
+        out.log
+    );
+}

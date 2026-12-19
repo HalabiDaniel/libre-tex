@@ -102,6 +102,29 @@ jobs:
           git clone --depth 1 https://github.com/microsoft/vcpkg
           .\vcpkg\bootstrap-vcpkg.bat -disableMetrics
           .\vcpkg\vcpkg install --triplet x64-windows-static-release fontconfig freetype "harfbuzz[graphite2]" icu
+      # ICU's data is ~30 MB, most of it never used by TeX. libretex-tex's
+      # build script keeps only what the engine needs (see build.rs), from
+      # the data file of the exact ICU version vcpkg built.
+      - name: Download ICU data
+        shell: pwsh
+        run: |
+          $header = Get-Content vcpkg\installed\x64-windows-static-release\include\unicode\uvernum.h -Raw
+          if ($header -notmatch '#define U_ICU_VERSION "([0-9.]+)"') { throw "ICU version not found" }
+          $v = $Matches[1]
+          $major = $v.Split('.')[0]
+          $base = "https://github.com/unicode-org/icu/releases/download"
+          $urls = @("$base/release-$v/icu4c-$v-data-bin-l.zip",
+                    "$base/release-$($v -replace '\.', '-')/icu4c-$($v -replace '\.', '_')-data-bin-l.zip")
+          $ok = $false
+          foreach ($u in $urls) {
+            try { Invoke-WebRequest $u -OutFile icudata.zip; $ok = $true; break } catch { Write-Host "not at $u" }
+          }
+          if (-not $ok) { throw "no ICU $v data download" }
+          Expand-Archive icudata.zip -DestinationPath icudata -Force
+          $dat = Join-Path $PWD "icudata\icudt${major}l.dat"
+          if (-not (Test-Path $dat)) { throw "$dat missing" }
+          Write-Host "ICU $v data: $dat"
+          "LIBRETEX_ICU_DATA=$dat" | Out-File -FilePath $env:GITHUB_ENV -Append
       - name: Download PDFium
         shell: pwsh
         run: |
@@ -126,6 +149,10 @@ jobs:
           $info = (Get-Item dist\LibreTeX.exe).VersionInfo
           $info | Format-List ProductName, ProductVersion, FileDescription
           if ($info.ProductName -ne "LibreTeX") { throw "LibreTeX.exe has no version information" }
+          # About 60 MB with trimmed ICU data, over 80 MB with the full data.
+          $mb = (Get-Item dist\LibreTeX.exe).Length / 1MB
+          Write-Host ("LibreTeX.exe: {0:N1} MB" -f $mb)
+          if ($mb -gt 70) { throw "LibreTeX.exe is larger than expected: is the trimmed ICU data used?" }
       - uses: actions/upload-artifact@v4
         id: upload
         with:

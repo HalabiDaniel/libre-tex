@@ -17,7 +17,7 @@ mod engine;
 #[cfg(feature = "engine")]
 pub use bundle::{LayeredBundle, RecordingBundle, layered_over, open_bundle, open_layered};
 #[cfg(feature = "engine")]
-pub use engine::compile_with_bundle;
+pub use engine::{compile_with_bundle, trimmed_icu_data_len};
 
 /// Re-exported so tools (the bundle builder) use the exact same versions.
 #[cfg(feature = "engine")]

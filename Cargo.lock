@@ -3051,7 +3051,7 @@ dependencies = [
 
 [[package]]
 name = "libretex"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "eframe",
  "egui",
@@ -3070,7 +3070,7 @@ dependencies = [
 
 [[package]]
 name = "libretex-bundler"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "libretex-core",
@@ -3086,7 +3086,7 @@ dependencies = [
 
 [[package]]
 name = "libretex-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "dirs",
  "serde",
@@ -3099,10 +3099,11 @@ dependencies = [
 
 [[package]]
 name = "libretex-tex"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sha2",
  "tectonic",
+ "tectonic_bridge_icu",
  "tectonic_bundles",
  "tectonic_errors",
  "tectonic_io_base",
